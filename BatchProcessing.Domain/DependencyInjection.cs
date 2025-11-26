@@ -1,5 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
 
 namespace BatchProcessing.Domain;
@@ -15,6 +18,9 @@ public static class DependencyInjection
     /// <param name="builder">The <see cref="IHostApplicationBuilder"/> to add services to.</param>
     public static void AddDomainInfrastructure(this IHostApplicationBuilder builder)
     {
+        // Register GUID serializer with Standard representation for MongoDB Driver 3.x compatibility
+        BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+
         builder.AddMongoDBClient("mongoDb");
 
         builder.Services.AddTransient<ApplicationContext>(opt =>
